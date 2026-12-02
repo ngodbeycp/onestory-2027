@@ -285,7 +285,7 @@ function renderStrip(){
     return `<button class="tile${isDone(me,i)?" done":""}${i===sel?" sel":""}${i===todayIdx?" today":""}" data-i="${i}" aria-label="Day ${i}, ${fmt(d,{month:"long",day:"numeric"})}${isDone(me,i)?", complete":""}"><b>${i}</b><small>${fmt(d,{month:"short",day:"numeric"})}</small></button>`}).join("");
   bindTaps();
 }
-function stripTo(smooth){const t=document.querySelector(`.tile[data-i="${sel}"]`);if(t) t.scrollIntoView({behavior:smooth?"smooth":"auto",inline:"center",block:"nearest"})}
+function stripTo(smooth){const s=document.getElementById("strip"),t=s&&s.querySelector(`.tile[data-i="${sel}"]`);if(t) s.scrollTo({left:t.offsetLeft-s.offsetLeft-(s.clientWidth-t.offsetWidth)/2,behavior:smooth?"smooth":"auto"})}
 
 function badge(){
   if(!started) return `<span class="badge">Starts Jan 1</span>`;
@@ -485,6 +485,9 @@ async function names4(ids){
   if(!user||!user.profiles) return; try{const ps=await user.profiles(ids.filter(Boolean));for(const id of ids) if(ps&&ps[id]) names[id]=ps[id].name||names[id]||""}catch(e){}
 }
 }
+</script>
+<script>
+(function(){if(window.parent===window)return;function sendH(){parent.postMessage({oneStoryHeight:document.documentElement.scrollHeight},"*")}new ResizeObserver(sendH).observe(document.body);addEventListener("load",sendH);sendH();})();
 </script>
 </body>
 </html>

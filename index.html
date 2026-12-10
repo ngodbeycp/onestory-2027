@@ -212,7 +212,7 @@ textarea{width:100%;min-height:84px;font:16px/1.5 Lato,sans-serif;border-radius:
 .xfer{margin-top:20px;padding:16px 18px;border-radius:16px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
 .xfer .sub-h{margin-top:0}
 .xfer p{margin:0 0 12px;font-size:15px}
-.xfer textarea{min-height:92px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:var(--card)}
+.xfer textarea{min-height:92px;height:92px;overflow:hidden;resize:none;overscroll-behavior:auto;touch-action:pan-y;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:var(--card)}
 .xfer .btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 .xst{font-size:14px;color:var(--muted)}
 .xst.ok{color:#1f7a3a}.xst.err{color:#b91c1c}
@@ -457,7 +457,7 @@ function renderStrip(){
     return `<button class="tile${isDone(me,i)?" done":""}${i===sel?" sel":""}${i===todayIdx?" today":""}${started&&i<todayIdx&&!isDone(me,i)?" miss":""}" data-i="${i}" aria-label="Day ${i}, ${fmt(d,{month:"long",day:"numeric"})}${isDone(me,i)?", complete":(started&&i<todayIdx?", missed":"")}"><b>${i}</b><small>${fmt(d,{month:"short",day:"numeric"})}</small></button>`}).join("");
   bindTaps();
 }
-function goTo(el){if(!el)return;if(window.parent!==window){parent.postMessage({oneStoryScrollTo:Math.round(el.getBoundingClientRect().top+window.scrollY)},"*")}else el.scrollIntoView({behavior:"smooth",block:"start"})}
+function goTo(el){if(!el)return;if(window.parent!==window){if(window.__osSendH)window.__osSendH();setTimeout(()=>requestAnimationFrame(()=>parent.postMessage({oneStoryScrollTo:Math.round(el.getBoundingClientRect().top+window.scrollY)},"*")),180)}else el.scrollIntoView({behavior:"smooth",block:"start"})}
 function stripTo(smooth){const s=document.getElementById("strip"),t=s&&s.querySelector(`.tile[data-i="${sel}"]`);if(t) s.scrollTo({left:t.offsetLeft-s.offsetLeft-(s.clientWidth-t.offsetWidth)/2,behavior:smooth?"smooth":"auto"})}
 
 const missedList = () => {const L=[];if(!started) return L;const upto=Math.min(todayIdx-1,N);for(let i=1;i<=upto;i++) if(!isDone(me,i)) L.push(i);return L};
@@ -727,7 +727,7 @@ renderAll(); requestAnimationFrame(()=>stripTo(false));
 }
 </script>
 <script>
-(function(){if(window.parent===window)return;function sendH(){parent.postMessage({oneStoryHeight:document.documentElement.scrollHeight},"*")}new ResizeObserver(sendH).observe(document.body);addEventListener("load",sendH);sendH();function top0(){if(scrollY&&innerHeight>=document.documentElement.scrollHeight-4)scrollTo(0,0)}addEventListener("scroll",top0);addEventListener("resize",top0);})();
+(function(){if(window.parent===window)return;function sendH(){parent.postMessage({oneStoryHeight:document.documentElement.scrollHeight},"*")}window.__osSendH=sendH;new ResizeObserver(sendH).observe(document.body);addEventListener("load",sendH);sendH();function top0(){if(scrollY&&innerHeight>=document.documentElement.scrollHeight-4)scrollTo(0,0)}addEventListener("scroll",top0);addEventListener("resize",top0);})();
 </script>
 </body>
 </html>
